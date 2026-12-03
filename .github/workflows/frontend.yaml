@@ -17,49 +17,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # ── Format, i18n, and production build ────────────────────────────────────
   format-and-build:
-    name: Format & Build
+    name: Format, Internationalization, and Production Build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: '22'
+          node-version: 22
 
       - name: Install dependencies
         run: npm install --force
 
-      - name: Verify code formatting
+      - name: Format frontend
         run: npm run format
 
-      - name: Verify i18n strings
+      - name: Parse internationalization strings
         run: npm run i18n:parse
 
-      - name: Ensure working tree is clean
+      - name: Check for unstaged tracked-file changes
         run: git diff --exit-code
 
-      - name: Production build
+      - name: Build frontend
         run: npm run build
-        env:
-          NODE_OPTIONS: --max-old-space-size=8192
 
-  # ── Vitest unit tests ────────────────────────────────────────────────────
   unit-tests:
-    name: Unit Tests
+    name: Frontend Unit Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: '22'
+          node-version: 22
 
-      - name: Install dependencies (frozen lockfile)
+      - name: Install dependencies from lockfile
         run: npm ci --force
 
-      - name: Execute test suite
+      - name: Run frontend unit tests
         run: npm run test:frontend
